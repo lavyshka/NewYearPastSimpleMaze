@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toy Workshop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(180deg, #0a2342 0%, #1a3d5f 100%);
+            color: #f0f8ff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Снег фон */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.1) 2px, transparent 2px),
+                radial-gradient(circle at 40% 70%, rgba(255, 255, 255, 0.1) 2px, transparent 2px),
+                radial-gradient(circle at 60% 20%, rgba(255, 255, 255, 0.1) 2px, transparent 2px),
+                radial-gradient(circle at 80% 50%, rgba(255, 255, 255, 0.1) 2px, transparent 2px),
+                radial-gradient(circle at 30% 80%, rgba(255, 255, 255, 0.1) 2px, transparent 2px);
+            background-size: 200px 200px;
+            z-index: -1;
+            animation: snowFall 20s linear infinite;
+        }
+        
+        @keyframes snowFall {
+            0% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
+            100% { background-position: 200px 400px, 100px 400px, -100px 400px, 150px 400px, -150px 400px; }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57, #ff9ff3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        h1::before {
+            content: "🎄";
+            position: absolute;
+            left: -50px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2.5rem;
+        }
+        
+        h1::after {
+            content: "🎁";
+            position: absolute;
+            right: -50px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2.5rem;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background-color: rgba(26, 61, 95, 0.8);
+            padding: 15px 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+            border: 2px solid #4ecdc4;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stats::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57);
+        }
+        
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 15px;
+            position: relative;
+        }
+        
+        .stat-item:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            top: 10%;
+            height: 80%;
+            width: 2px;
+            background: linear-gradient(to bottom, transparent, #4ecdc4, transparent);
+        }
+        
+        .stat-label {
+            font-size: 0.95rem;
+            color: #a8d0e6;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #f0f8ff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .game-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 800px;
+            z-index: 1;
+        }
+        
+        #mazeCanvas {
+            background-color: rgba(42, 82, 122, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.6);
+            display: block;
+            margin: 0 auto;
+            border: 3px solid #4ecdc4;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #mazeCanvas::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+        }
+        
+        .keys-display {
+            margin: 20px 0;
+            width: 100%;
+            background-color: rgba(26, 61, 95, 0.7);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            border: 2px solid #feca57;
+        }
+        
+        .keys-display-title {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #a8d0e6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .keys-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .key-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #feca57, #ff9f43);
+            opacity: 0.3;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        
+        .key-icon.collected {
+            opacity: 1;
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(254, 202, 87, 0.7);
+        }
+        
+        .key-icon.collected::after {
+            content: "✨";
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            font-size: 12px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #ff6b6b, #ff9f43);
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 12px rgba(255, 107, 107, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        button:hover {
+            background: linear-gradient(135deg, #ff9f43, #ff6b6b);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.5);
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(10, 35, 66, 0.95);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #1a3d5f, #2a527a);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            border: 3px solid #4ecdc4;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .modal-content::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57);
+        }
+        
+        .modal-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #4ecdc4;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .modal-text {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            color: #e0f7fa;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option-btn {
+            background: linear-gradient(135deg, #2a527a, #1a3d5f);
+            color: #e0f7fa;
+            border: 2px solid #4ecdc4;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            text-align: left;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .option-btn:hover {
+            background: linear-gradient(135deg, #3a6393, #2a527a);
+            border-color: #feca57;
+            transform: translateX(10px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3);
+        }
+        
+        .victory-modal .modal-title {
+            color: #feca57;
+        }
+        
+        .victory-text {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.5rem;
+            color: #96ceb4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .instructions {
+            margin-top: 25px;
+            text-align: center;
+            color: #a8d0e6;
+            font-size: 1rem;
+            max-width: 800px;
+            background-color: rgba(26, 61, 95, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #4ecdc4;
+            line-height: 1.6;
+        }
+        
+        .decoration {
+            position: absolute;
+            z-index: 0;
+            font-size: 2rem;
+            opacity: 0.7;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            h1::before, h1::after {
+                display: none;
+            }
+            
+            .stats {
+                padding: 10px 15px;
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .stat-item:not(:last-child)::after {
+                display: none;
+            }
+            
+            .stat-value {
+                font-size: 1.4rem;
+            }
+            
+            .modal-content {
+                padding: 20px;
+            }
+            
+            button {
+                padding: 10px 20px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Новогодние украшения -->
+    <div class="decoration" style="top: 10%; left: 5%;">🎄</div>
+    <div class="decoration" style="top: 15%; right: 8%;">🎁</div>
+    <div class="decoration" style="bottom: 20%; left: 10%;">❄️</div>
+    <div class="decoration" style="bottom: 15%; right: 12%;">🌟</div>
+    <div class="decoration" style="top: 30%; left: 15%;">🔔</div>
+    <div class="decoration" style="top: 40%; right: 5%;">🦌</div>
+    
+    <div class="header">
+        <h1>Toy Workshop</h1>
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-label">⏳ Time</div>
+                <div id="timer" class="stat-value">00:00.0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">👣 Steps</div>
+                <div id="steps" class="stat-value">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">🎁 Toys</div>
+                <div id="keys-count" class="stat-value">0/10</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="game-container">
+        <canvas id="mazeCanvas" width="600" height="600"></canvas>
+        
+        <div class="keys-display">
+            <div class="keys-display-title">
+                <span>Toys collected:</span>
+                <span>🎁</span>
+            </div>
+            <div class="keys-container" id="keysDisplay"></div>
+        </div>
+        
+        <div class="controls">
+            <button id="newMazeBtn">🎄 New game</button>
+            <button id="replayBtn">🔁 Try again</button>
+        </div>
+    </div>
+    
+    <div class="instructions">
+        Yse arrows or WASD to move. Collect 10 toys to complete the Toy Workshop!
+    </div>
+    
+    <!-- Question Modal -->
+    <div class="modal" id="questionModal">
+        <div class="modal-content">
+            <h2 class="modal-title">🎅 Questions from Santa</h2>
+            <div id="questionText" class="modal-text"></div>
+            <div class="options" id="optionsContainer"></div>
+        </div>
+    </div>
+    
+    <!-- Victory Modal -->
+    <div class="modal victory-modal" id="victoryModal">
+        <div class="modal-content">
+            <h2 class="modal-title">🎉 Hohoho!</h2>
+            <div class="victory-text">🌟 Challange completed 🌟</div>
+            <div id="finalStats" class="modal-text"></div>
+            <button id="playAgainBtn">🎁 Play again</button>
+        </div>
+    </div>
+    
+    <script>
+        // Game constants
+        const MAZE_SIZE = 25;
+        const CELL_SIZE = 600 / MAZE_SIZE;
+        const PLAYER_COLOR = '#E97451';
+        const EXIT_COLOR = '#FFD700';
+        const KEY_COLOR = '#B0E0E6';
+        const ENEMY_COLOR = '#DC143C';
+        const WALL_COLOR = '#8B4513'; // Коричневый для деревьев
+        const PATH_COLOR = '#F0F8FF'; // Снежно-белый для путей
+        
+        // Game state
+        let maze = [];
+        let player = { x: 1, y: 1 };
+        let exit = null;
+        let keys = [];
+        let enemies = [];
+        let collectedKeys = 0;
+        let steps = 0;
+        let startTime = null;
+        let gameActive = true;
+        let questions = [];
+        let currentQuestion = null;
+        
+        // DOM elements
+        const canvas = document.getElementById('mazeCanvas');
+        const ctx = canvas.getContext('2d');
+        const timerEl = document.getElementById('timer');
+        const stepsEl = document.getElementById('steps');
+        const keysCountEl = document.getElementById('keys-count');
+        const keysDisplayEl = document.getElementById('keysDisplay');
+        const questionModal = document.getElementById('questionModal');
+        const questionTextEl = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const victoryModal = document.getElementById('victoryModal');
+        const finalStatsEl = document.getElementById('finalStats');
+        
+        // Initialize the game
+        function initGame() {
+            // Reset game state
+            maze = generateMaze();
+            player = { x: 1, y: 1 };
+            exit = null;
+            keys = generateKeys(10);
+            enemies = [];
+            collectedKeys = 0;
+            steps = 0;
+            gameActive = true;
+            
+            // Update UI
+            updateKeysDisplay();
+            stepsEl.textContent = steps;
+            keysCountEl.textContent = `${collectedKeys}/10`;
+            
+            // Start timer
+            startTime = Date.now();
+            updateTimer();
+            
+            // Draw initial state
+            draw();
+        }
+        
+        // Generate maze using DFS backtracker algorithm
+        function generateMaze() {
+            const maze = Array(MAZE_SIZE).fill().map(() => Array(MAZE_SIZE).fill(1));
+            const stack = [];
+            const directions = [[0, -2], [2, 0], [0, 2], [-2, 0]];
+            
+            // Start at (1, 1)
+            let currentX = 1;
+            let currentY = 1;
+            maze[currentY][currentX] = 0;
+            stack.push([currentX, currentY]);
+            
+            while (stack.length > 0) {
+                const neighbors = [];
+                
+                for (const [dx, dy] of directions) {
+                    const nx = currentX + dx;
+                    const ny = currentY + dy;
+                    
+                    if (nx > 0 && nx < MAZE_SIZE - 1 && ny > 0 && ny < MAZE_SIZE - 1 && maze[ny][nx] === 1) {
+                        neighbors.push([nx, ny, dx, dy]);
+                    }
+                }
+                
+                if (neighbors.length > 0) {
+                    const [nx, ny, dx, dy] = neighbors[Math.floor(Math.random() * neighbors.length)];
+                    maze[ny][nx] = 0;
+                    maze[currentY + dy/2][currentX + dx/2] = 0;
+                    stack.push([nx, ny]);
+                    currentX = nx;
+                    currentY = ny;
+                } else {
+                    [currentX, currentY] = stack.pop();
+                }
+            }
+            
+            return maze;
+        }
+        
+        // Generate random passable positions for keys
+        function generateKeys(count) {
+            const keys = [];
+            
+            while (keys.length < count) {
+                const x = Math.floor(Math.random() * (MAZE_SIZE - 2)) + 1;
+                const y = Math.floor(Math.random() * (MAZE_SIZE - 2)) + 1;
+                
+                // Check if position is passable and not too close to player
+                if (maze[y][x] === 0 && !(x === player.x && y === player.y) && 
+                    !keys.some(key => key.x === x && key.y === y)) {
+                    keys.push({ x, y, collected: false });
+                }
+            }
+            
+            return keys;
+        }
+        
+        // Generate random passable positions for exit and enemies
+        function generateRandomPassablePosition(excludePositions = []) {
+            let x, y;
+            let attempts = 0;
+            const maxAttempts = 1000;
+            
+            do {
+                x = Math.floor(Math.random() * (MAZE_SIZE - 2)) + 1;
+                y = Math.floor(Math.random() * (MAZE_SIZE - 2)) + 1;
+                attempts++;
+            } while (
+                (maze[y][x] !== 0 || 
+                 excludePositions.some(pos => pos.x === x && pos.y === y)) && 
+                attempts < maxAttempts
+            );
+            
+            return { x, y };
+        }
+        
+        // Update the keys display
+        function updateKeysDisplay() {
+            keysDisplayEl.innerHTML = '';
+            for (let i = 0; i < 10; i++) {
+                const keyIcon = document.createElement('div');
+                keyIcon.className = 'key-icon';
+                if (i < collectedKeys) {
+                    keyIcon.classList.add('collected');
+                }
+                keysDisplayEl.appendChild(keyIcon);
+            }
+        }
+        
+        // Draw the entire game state
+        function draw() {
+            // Clear canvas with snow background
+            ctx.fillStyle = PATH_COLOR;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw snow texture on paths
+            for (let y = 0; y < MAZE_SIZE; y++) {
+                for (let x = 0; x < MAZE_SIZE; x++) {
+                    if (maze[y][x] === 0) {
+                        // Снежные точки на дорожках
+                        for (let i = 0; i < 3; i++) {
+                            const snowX = x * CELL_SIZE + Math.random() * CELL_SIZE;
+                            const snowY = y * CELL_SIZE + Math.random() * CELL_SIZE;
+                            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                            ctx.beginPath();
+                            ctx.arc(snowX, snowY, 1, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                }
+            }
+            
+            // Draw maze walls as Christmas trees
+            for (let y = 0; y < MAZE_SIZE; y++) {
+                for (let x = 0; x < MAZE_SIZE; x++) {
+                    if (maze[y][x] === 1) {
+                        // Draw tree trunk
+                        ctx.fillStyle = WALL_COLOR;
+                        ctx.fillRect(x * CELL_SIZE + CELL_SIZE/3, y * CELL_SIZE + CELL_SIZE/2, CELL_SIZE/3, CELL_SIZE/2);
+                        
+                        // Draw tree triangle
+                        ctx.fillStyle = '#228B22';
+                        ctx.beginPath();
+                        ctx.moveTo(x * CELL_SIZE + CELL_SIZE/2, y * CELL_SIZE);
+                        ctx.lineTo(x * CELL_SIZE + CELL_SIZE*0.8, y * CELL_SIZE + CELL_SIZE/2);
+                        ctx.lineTo(x * CELL_SIZE + CELL_SIZE*0.2, y * CELL_SIZE + CELL_SIZE/2);
+                        ctx.closePath();
+                        ctx.fill();
+                        
+                        // Draw tree decorations
+                        const decorations = ['🔴', '🟡', '🔵', '🌟'];
+                        const decoration = decorations[Math.floor(Math.random() * decorations.length)];
+                        ctx.font = `${CELL_SIZE * 0.4}px Arial`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(decoration, 
+                            x * CELL_SIZE + CELL_SIZE/2, 
+                            y * CELL_SIZE + CELL_SIZE/3
+                        );
+                    }
+                }
+            }
+            
+            // Draw keys as presents
+            ctx.font = `${CELL_SIZE * 0.7}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (const key of keys) {
+                if (!key.collected) {
+                    // Draw present box
+                    ctx.fillStyle = ['#FF6B6B', '#4ECDC4', '#FECA57', '#FF9FF3'][Math.floor(Math.random() * 4)];
+                    ctx.fillRect(
+                        key.x * CELL_SIZE + CELL_SIZE/4,
+                        key.y * CELL_SIZE + CELL_SIZE/4,
+                        CELL_SIZE/2,
+                        CELL_SIZE/2
+                    );
+                    
+                    // Draw ribbon
+                    ctx.fillStyle = '#FFF';
+                    ctx.fillRect(
+                        key.x * CELL_SIZE + CELL_SIZE/2 - 2,
+                        key.y * CELL_SIZE + CELL_SIZE/4,
+                        4,
+                        CELL_SIZE/2
+                    );
+                    ctx.fillRect(
+                        key.x * CELL_SIZE + CELL_SIZE/4,
+                        key.y * CELL_SIZE + CELL_SIZE/2 - 2,
+                        CELL_SIZE/2,
+                        4
+                    );
+                    
+                    // Draw bow
+                    ctx.fillStyle = '#FFD700';
+                    ctx.beginPath();
+                    ctx.arc(
+                        key.x * CELL_SIZE + CELL_SIZE/2,
+                        key.y * CELL_SIZE + CELL_SIZE/2,
+                        CELL_SIZE/8,
+                        0,
+                        Math.PI * 2
+                    );
+                    ctx.fill();
+                }
+            }
+            
+            // Draw enemies as coal bags (для непослушных детей)
+            ctx.font = `${CELL_SIZE * 0.8}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (const enemy of enemies) {
+                // Draw coal bag
+                ctx.fillStyle = '#2C3E50';
+                ctx.fillRect(
+                    enemy.x * CELL_SIZE + CELL_SIZE/4,
+                    enemy.y * CELL_SIZE + CELL_SIZE/4,
+                    CELL_SIZE/2,
+                    CELL_SIZE/2
+                );
+                
+                // Draw coal pieces
+                ctx.fillStyle = '#000';
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.arc(
+                        enemy.x * CELL_SIZE + CELL_SIZE/2 + (Math.random() - 0.5) * CELL_SIZE/3,
+                        enemy.y * CELL_SIZE + CELL_SIZE/2 + (Math.random() - 0.5) * CELL_SIZE/3,
+                        CELL_SIZE/10,
+                        0,
+                        Math.PI * 2
+                    );
+                    ctx.fill();
+                }
+            }
+            
+            // Draw exit as Santa's sleigh
+            if (exit) {
+                ctx.font = `${CELL_SIZE * 0.9}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🛷',
+                    exit.x * CELL_SIZE + CELL_SIZE / 2,
+                    exit.y * CELL_SIZE + CELL_SIZE / 2
+                );
+                
+                // Add glow effect
+                ctx.shadowColor = EXIT_COLOR;
+                ctx.shadowBlur = 15;
+                ctx.fillText('🛷',
+                    exit.x * CELL_SIZE + CELL_SIZE / 2,
+                    exit.y * CELL_SIZE + CELL_SIZE / 2
+                );
+                ctx.shadowBlur = 0;
+            }
+            
+            // Draw player as Santa
+            ctx.shadowColor = PLAYER_COLOR;
+            ctx.shadowBlur = 15;
+            ctx.font = `${CELL_SIZE * 0.8}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🎅',
+                player.x * CELL_SIZE + CELL_SIZE / 2,
+                player.y * CELL_SIZE + CELL_SIZE / 2
+            );
+            ctx.shadowBlur = 0;
+        }
+        
+        // Move player
+        function movePlayer(dx, dy) {
+            if (!gameActive) return;
+            
+            const newX = player.x + dx;
+            const newY = player.y + dy;
+            
+            // Check if move is valid
+            if (newX >= 0 && newX < MAZE_SIZE && newY >= 0 && newY < MAZE_SIZE && maze[newY][newX] === 0) {
+                player.x = newX;
+                player.y = newY;
+                steps++;
+                stepsEl.textContent = steps;
+                
+                // Check for key collection
+                for (let i = 0; i < keys.length; i++) {
+                    if (!keys[i].collected && keys[i].x === player.x && keys[i].y === player.y) {
+                        keys[i].collected = true;
+                        collectedKeys++;
+                        keysCountEl.textContent = `${collectedKeys}/10`;
+                        updateKeysDisplay();
+                        
+                        // Show question modal
+                        showQuestionModal(i);
+                        return; // Wait for answer before continuing
+                    }
+                }
+                
+                // Check for exit
+                if (exit && player.x === exit.x && player.y === exit.y) {
+                    endGame();
+                    return;
+                }
+                
+                // Check for enemy collision
+                if (enemies.length > 0) {
+                    for (const enemy of enemies) {
+                        if (player.x === enemy.x && player.y === enemy.y) {
+                            // Move exit to new location
+                            const excludePositions = [player, ...enemies, ...keys.filter(k => !k.collected)];
+                            exit = generateRandomPassablePosition(excludePositions);
+                            draw();
+                            return;
+                        }
+                    }
+                }
+                
+                draw();
+            }
+        }
+        
+        // Show question modal
+        function showQuestionModal(keyIndex) {
+            // Hide player movement until question is answered
+            gameActive = false;
+            
+            // Select a random question
+            const randomIndex = Math.floor(Math.random() * questions.length);
+            currentQuestion = questions[randomIndex];
+            
+            // Display question
+            questionTextEl.textContent = `Какой Past Simple у глагола "${currentQuestion[0]}"?`;
+            
+            // Create option buttons
+            optionsContainer.innerHTML = '';
+            const optionIcons = ['🎄', '🎁', '❄️'];
+            for (let i = 1; i <= 3; i++) {
+                const optionBtn = document.createElement('button');
+                optionBtn.className = 'option-btn';
+                optionBtn.innerHTML = `${optionIcons[i-1]} ${currentQuestion[i]}`;
+                optionBtn.addEventListener('click', () => handleAnswer(i, keyIndex));
+                optionsContainer.appendChild(optionBtn);
+            }
+            
+            // Show modal
+            questionModal.style.display = 'flex';
+        }
+        
+        // Handle answer selection
+        function handleAnswer(selectedOption, keyIndex) {
+            const correctOption = parseInt(currentQuestion[4]);
+            
+            if (selectedOption === correctOption) {
+                // Correct answer - key is collected
+                questionModal.style.display = 'none';
+                gameActive = true;
+                
+                // Check if all keys collected
+                if (collectedKeys === 10) {
+                    // Place exit and enemies
+                    const excludePositions = [player, ...keys];
+                    exit = generateRandomPassablePosition(excludePositions);
+                    
+                    // Generate enemies
+                    enemies = [];
+                    for (let i = 0; i < 5; i++) {
+                        const exclude = [player, exit, ...enemies, ...keys];
+                        const enemyPos = generateRandomPassablePosition(exclude);
+                        enemies.push(enemyPos);
+                    }
+                }
+                
+                draw();
+            } else {
+                // Wrong answer - move key to new location
+                const excludePositions = [player, ...keys.filter(k => !k.collected && k !== keys[keyIndex])];
+                const newPos = generateRandomPassablePosition(excludePositions);
+                keys[keyIndex].x = newPos.x;
+                keys[keyIndex].y = newPos.y;
+                keys[keyIndex].collected = false;
+                collectedKeys--;
+                keysCountEl.textContent = `${collectedKeys}/10`;
+                updateKeysDisplay();
+                
+                questionModal.style.display = 'none';
+                gameActive = true;
+                draw();
+            }
+        }
+        
+        // Update timer
+        function updateTimer() {
+            if (!gameActive) return;
+            
+            const elapsed = Date.now() - startTime;
+            const minutes = Math.floor(elapsed / 60000);
+            const seconds = Math.floor((elapsed % 60000) / 1000);
+            const tenths = Math.floor((elapsed % 1000) / 100);
+            
+            timerEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${tenths}`;
+            
+            if (gameActive) {
+                requestAnimationFrame(updateTimer);
+            }
+        }
+        
+        // End game with victory
+        function endGame() {
+            gameActive = false;
+            
+            // Calculate final time
+            const elapsed = Date.now() - startTime;
+            const minutes = Math.floor(elapsed / 60000);
+            const seconds = Math.floor((elapsed % 60000) / 1000);
+            const tenths = Math.floor((elapsed % 1000) / 100);
+            const timeStr = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${tenths}`;
+            
+            // Display victory modal
+            finalStatsEl.innerHTML = `
+                <div style="text-align: center; line-height: 1.8;">
+                    <div>⏳ Time: ${timeStr}</div>
+                    <div>👣 Steps: ${steps}</div>
+                    <div>🎁 Collected toys: ${collectedKeys}/10</div>
+                </div>
+            `;
+            victoryModal.style.display = 'flex';
+        }
+        
+        // Initialize questions
+        function initQuestions() {
+            const questionData = [
+                "Go,Goed,Go,Went,3",
+                "Eat,Eated,Eat,Ate,3",
+                "See,Seed,See,Saw,3",
+                "Take,Took,Taked,Take,1",
+                "Come,Comed,Come,Came,3",
+                "Give,Gived,Give,Gave,3",
+                "Find,Finded,Find,Found,3",
+                "Make,Maked,Make,Made,3",
+                "Get,Getted,Get,Got,3",
+                "Know,Knowed,Know,Knew,3",
+                "Think,Thought,Think,Thinking,1",
+                "Say,Sayed,Say,Said,3",
+                "Run,Ranned,Run,Ran,3",
+                "Put,Putted,Put,Puted,2",
+                "Read,Readed,Red,Read,3",
+                "Write,Writed,Write,Wrote,3",
+                "Speak,Speaked,Speak,Spoke,3",
+                "Break,Breaked,Broke,Break,2",
+                "Meet,Meet,Meeted,Met,3",
+                "Pay,Payed,Pay,Paid,3",
+                "Sit,Sitted,Sit,Sat,3",
+                "Stand,Stand,Stood,Standed,2",
+                "Begin,Begun,Began,Begin,2",
+                "Drink,Drank,Drink,Dringed,1",
+                "Sing,Sang,Sing,Singed,1",
+                "Swim,Swimmed,Swam,Swim,2",
+                "Fly,Flied,Flew,Fly,2",
+                "Ride,Rided,Rode,Ride,2",
+                "Drive,Drived,Drove,Drive,2",
+                "Choose,Choosed,Chose,Choose,2",
+                "Forget,Forgetted,Forgot,Forget,2",
+                "Wear,Wore,Wear,Wearned,1",
+                "Tear,Tore,Tear,Teared,1",
+                "Feel,Felt,Feel,Feeld,1",
+                "Keep,Keeped,Kept,Keep,2",
+                "Leave,Leaved,Left,Leave,2",
+                "Lose,Lost,Lose,Loosed,1",
+                "Send,Sended,Send,Sent,3",
+                "Build,Builded,Built,Build,2",
+                "Catch,Catched,Caught,Catch,2",
+                "Teach,Teached,Teach,Taught,3",
+                "Buy,Buyed,Bought,Buy,2",
+                "Bring,Bringed,Brought,Bring,2",
+                "Fight,Fight,Fought,Fighted,2",
+                "Sleep,Sleeped,Slept,Sleep,2",
+                "Sweep,Sweeped,Swept,Sweep,2",
+                "Tell,Telled,Told,Tell,2",
+                "Sell,Selled,Sold,Sell,2",
+                "Hear,Heard,Hear,Heared,1",
+                "Understand,Understood,Understand,Understanded,1"
+            ];
+            
+            questions = questionData.map(q => q.split(','));
+        }
+        
+        // Move enemies randomly
+        function moveEnemies() {
+            if (!gameActive || enemies.length === 0) return;
+            
+            for (const enemy of enemies) {
+                // 30% chance to move
+                if (Math.random() < 0.3) {
+                    const directions = [
+                        [0, -1], [1, 0], [0, 1], [-1, 0]
+                    ];
+                    const [dx, dy] = directions[Math.floor(Math.random() * directions.length)];
+                    const newX = enemy.x + dx;
+                    const newY = enemy.y + dy;
+                    
+                    // Check if move is valid
+                    if (newX >= 0 && newX < MAZE_SIZE && newY >= 0 && newY < MAZE_SIZE && 
+                        maze[newY][newX] === 0) {
+                        enemy.x = newX;
+                        enemy.y = newY;
+                    }
+                }
+            }
+            
+            draw();
+            setTimeout(moveEnemies, 800); // Move enemies every 800ms
+        }
+        
+        // Event listeners
+        document.addEventListener('keydown', (e) => {
+            if (!gameActive) return;
+            
+            switch(e.key) {
+                case 'ArrowUp':
+                case 'w':
+                case 'W':
+                    movePlayer(0, -1);
+                    break;
+                case 'ArrowDown':
+                case 's':
+                case 'S':
+                    movePlayer(0, 1);
+                    break;
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                    movePlayer(-1, 0);
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                    movePlayer(1, 0);
+                    break;
+            }
+        });
+        
+        document.getElementById('newMazeBtn').addEventListener('click', () => {
+            initGame();
+            moveEnemies();
+        });
+        
+        document.getElementById('replayBtn').addEventListener('click', () => {
+            // Reset player position and stats, but keep keys collected
+            player = { x: 1, y: 1 };
+            steps = 0;
+            stepsEl.textContent = steps;
+            startTime = Date.now();
+            gameActive = true;
+            draw();
+            updateTimer();
+        });
+        
+        document.getElementById('playAgainBtn').addEventListener('click', () => {
+            victoryModal.style.display = 'none';
+            initGame();
+            moveEnemies();
+        });
+        
+        // Close modals when clicking outside
+        questionModal.addEventListener('click', (e) => {
+            if (e.target === questionModal) {
+                // Don't allow closing during question
+            }
+        });
+        
+        victoryModal.addEventListener('click', (e) => {
+            if (e.target === victoryModal) {
+                victoryModal.style.display = 'none';
+                initGame();
+                moveEnemies();
+            }
+        });
+        
+        // Initialize the game
+        initQuestions();
+        initGame();
+        moveEnemies();
+    </script>
+</body>
+</html>
